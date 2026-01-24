@@ -518,36 +518,64 @@ export default function ReceptionDashboard() {
   };
 
   // Helper: create record logs for a vehicle grouped by token
-  const createLogsForVehicle = async (vehicle, action) => {
-    try {
-      const grouped = (vehicle.passengers || []).reduce((acc, p) => {
-        acc[p.token] = (acc[p.token] || 0) + 1;
-        return acc;
-      }, {});
+const createLogsForVehicle = async (vehicle, action) => {
+  try {
+    const grouped = (vehicle.passengers || []).reduce((acc, p) => {
+      // Extract main token number: 8 from 8a, 9 from 9b, etc.
+      const mainToken = String(p.token).match(/\d+/)?.[0];
+      if (!mainToken) return acc;
 
-      for (const [token, count] of Object.entries(grouped)) {
-        await fetch(`${API_URL}/record-logs`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            safariDate: vehicle.safariDate,
-            vehicleId: vehicle.vehicleId,
-            vehicleNumber: vehicle.vehicleNumber,
-            driverName: vehicle.driverName,
-            token,
-            personsCount: count,
-            runNumber: vehicle.runNumber,
-            action
-          })
-        });
+      acc[mainToken] = (acc[mainToken] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Create one record per token present in the vehicle
+    for (const [token, count] of Object.entries(grouped)) {
+      await fetch(`${API_URL}/record-logs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          safariDate: vehicle.safariDate,
+          vehicleId: vehicle.vehicleId,
+          vehicleNumber: vehicle.vehicleNumber,
+          driverName: vehicle.driverName,
+          token: Number(token),     // 8, 9
+          personsCount: count,      // 1, 8
+          runNumber: vehicle.runNumber,
+          action
+        })
+      });
+    }
+
+  } catch (error) {
+    console.error("Error creating record logs:", error);
+  }
+};
+// 🔥 Merge record logs for same vehicle/time/driver/action/run
+const mergedRecordLogs = useMemo(() => {
+  return Object.values(
+    recordLogs.reduce((acc, log) => {
+      const timeKey = new Date(log.createdAt).toLocaleTimeString();
+
+      const key = `${timeKey}-${log.vehicleNumber}-${log.driverName}-${log.action}-${log.runNumber}`;
+
+      if (!acc[key]) {
+        acc[key] = {
+          ...log,
+          timeKey,
+          token: String(log.token),
+          personsCount: Number(log.personsCount),
+        };
+      } else {
+        acc[key].token += `,${log.token}`; // merge tokens
+        acc[key].personsCount += Number(log.personsCount); // sum persons
       }
 
-      // Refresh logs
-      await fetchRecordLogs();
-    } catch (err) {
-      console.error('Create record logs error:', err);
-    }
-  };
+      return acc;
+    }, {})
+  );
+}, [recordLogs]);
+
 
   /* -------------------- RENDER -------------------- */
   return (
@@ -1242,9 +1270,9 @@ export default function ReceptionDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {recordLogs.map(log => (
+                  {mergedRecordLogs.map(log => (
                     <tr key={log.id} className="text-center hover:bg-gray-50">
-                      <td className="p-2 border text-sm">{new Date(log.createdAt).toLocaleTimeString()}</td>
+                      <td className="p-2 border text-sm">{log.timeKey}</td>
                       <td className="p-2 border font-semibold">{log.vehicleNumber}</td>
                       <td className="p-2 border">{log.driverName || '-'}</td>
                       <td className="p-2 border">{log.token}</td>
