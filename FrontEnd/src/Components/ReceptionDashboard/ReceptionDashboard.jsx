@@ -987,7 +987,11 @@ const mergedRecordLogs = useMemo(() => {
                     const needsMoreAssignment = remainingSeats > 0 || (assignedSeats === 0 && passengersInCompleted === 0);
                     
                     return (
-                    <div key={v.id} className={`bg-white p-3 rounded border flex items-center justify-between ${isPartial ? 'border-orange-400 border-2' : ''}`}>
+                   <div
+  key={v.id}
+  className={`bg-white p-3 rounded border flex flex-col md:flex-row md:items-center md:justify-between gap-3 ${isPartial ? 'border-orange-400 border-2' : ''}`}
+>
+
                       <div className="flex-1">
                         <span className="font-bold text-blue-700 text-lg mr-3">Token #{v.token}</span>
                         <span className="mr-3">{v.name}</span>
@@ -1015,7 +1019,7 @@ const mergedRecordLogs = useMemo(() => {
                           </span>
                         )}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex w-full md:w-auto">
                         {needsMoreAssignment ? (
                         <select
                           onChange={e => {
@@ -1028,7 +1032,7 @@ const mergedRecordLogs = useMemo(() => {
                               e.target.value = "";
                             }
                           }}
-                          className="border p-2 rounded bg-white"
+                           className="border p-2 rounded bg-white w-full md:w-auto"
                           defaultValue=""
                         >
                           <option value="">Assign to Vehicle...</option>

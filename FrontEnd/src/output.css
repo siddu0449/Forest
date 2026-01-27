@@ -257,8 +257,14 @@
   .relative {
     position: relative;
   }
+  .sticky {
+    position: sticky;
+  }
   .inset-0 {
     inset: calc(var(--spacing) * 0);
+  }
+  .top-0 {
+    top: calc(var(--spacing) * 0);
   }
   .z-10 {
     z-index: 10;
@@ -335,6 +341,9 @@
   .h-24 {
     height: calc(var(--spacing) * 24);
   }
+  .max-h-\[60vh\] {
+    max-height: 60vh;
+  }
   .min-h-screen {
     min-height: 100vh;
   }
@@ -370,6 +379,9 @@
   }
   .min-w-\[250px\] {
     min-width: 250px;
+  }
+  .min-w-\[600px\] {
+    min-width: 600px;
   }
   .min-w-\[650px\] {
     min-width: 650px;
@@ -454,6 +466,9 @@
   }
   .overflow-x-auto {
     overflow-x: auto;
+  }
+  .overflow-y-auto {
+    overflow-y: auto;
   }
   .rounded {
     border-radius: 0.25rem;
