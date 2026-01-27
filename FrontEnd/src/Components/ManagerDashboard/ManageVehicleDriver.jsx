@@ -137,7 +137,8 @@ export default function ManageVehicleDriver() {
           </button>
         </div>
 
-        <table className="w-full border">
+        <div className="overflow-x-auto">
+  <table className="min-w-[600px] w-full border">
           <thead className="bg-gray-200">
             <tr>
               <th className="p-2 border">Name</th>
@@ -178,6 +179,7 @@ export default function ManageVehicleDriver() {
         </table>
       </div>
 
+      </div>
       {/* ================= VEHICLES ================= */}
       <div className="bg-white p-6 rounded shadow">
         <h2 className="text-xl font-bold mb-4">Vehicles</h2>
@@ -200,7 +202,8 @@ export default function ManageVehicleDriver() {
           </button>
         </div>
 
-        <table className="w-full border">
+        <div className="overflow-x-auto">
+  <table className="min-w-[700px] w-full border">
           <thead className="bg-gray-200">
             <tr>
               <th className="p-2 border">Vehicle</th>
@@ -241,6 +244,7 @@ export default function ManageVehicleDriver() {
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );
